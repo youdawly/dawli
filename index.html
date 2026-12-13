@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Medo</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;900&display=swap" rel="stylesheet">
+
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, Helvetica, sans-serif; }
+
+:root {
+  --black: #0a0a0a;
+  --white: #ffffff;
+  --gray: #1a1a1a;
+  --light-gray: #eaeaea;
+  --mid-gray: #888;
+  --border-gray: #2a2a2a;
+  --gold: #c9a227;
+  --gold-light: #e0b93a;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--black);
+  color: var(--white);
+  min-height: 100vh;
+  position: relative;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: -50%;
+  background: radial-gradient(circle at 30% 30%, rgba(201,162,39,0.10), transparent 45%),
+              radial-gradient(circle at 70% 70%, rgba(255,255,255,0.04), transparent 45%);
+  animation: bgMove 20s ease-in-out infinite alternate;
+  z-index: 0;
+  pointer-events: none;
+}
+
+@keyframes bgMove {
+  0% { transform: translate(0,0) scale(1); }
+  100% { transform: translate(-40px, 40px) scale(1.15); }
+}
+
+/* ===== الهيدر مع الصورة المتحركة ===== */
+header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  padding: 30px 20px 25px;
+  text-align: center;
+  border-bottom: 1px solid rgba(201,162,39,0.25);
+  background: rgba(10,10,10,0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: padding 1.2s cubic-bezier(0.16,1,0.3,1),
+              background 1.2s ease;
+}
+
+#heroImage {
+  width: 340px;
+  max-width: 80%;
+  height: auto;
+  border-radius: 18px;
+  display: block;
+  margin: 0 auto 12px;
+  transition: width 1.2s cubic-bezier(0.16,1,0.3,1),
+              border-radius 1.2s ease,
+              margin 1.2s ease,
+              box-shadow 1.2s ease;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+}
+
+header p {
+  color: var(--mid-gray);
+  font-weight: 700;
+  font-size: 13px;
+  margin-top: 5px;
+  transition: opacity 1s ease, max-height 1.2s ease, margin 1.2s ease;
+  max-height: 30px;
+  overflow: hidden;
+}
+
+/* ✅ الحالة المصغرة لما تنزل تحت */
+header.compact {
+  padding: 10px 20px;
+  background: rgba(10,10,10,0.95);
+}
+
+header.compact #heroImage {
+  width: 60px;
+  border-radius: 10px;
+  margin-bottom: 4px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+}
+
+header.compact p {
+  opacity: 0;
+  max-height: 0;
+  margin: 0;
+}
+
+/* ===== التنقل ===== */
+nav {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px 20px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid rgba(201,162,39,0.12);
+}
+
+nav button {
+  background: transparent;
+  color: var(--mid-gray);
+  font-weight: 700;
+  font-size: 14px;
+  padding: 9px 20px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.6s ease;
+  font-family: 'Cairo', sans-serif;
+}
+
+nav button:hover, nav button.active {
+  color: var(--gold);
+  border-color: rgba(201,162,39,0.45);
+  background: rgba(201,162,39,0.08);
+}
+
+/* ===== الحاوية ===== */
+.container {
+  position: relative;
+  z-index: 2;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 25px 20px;
+}
+
+/* ===== الصفحات ===== */
+.page { display: none; animation: pageIn 0.8s ease both; }
+.page.active { display: block; }
+
+@keyframes pageIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ===== شبكة القصات ===== */
+.haircut-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 25px;
+  padding: 10px 0 40px;
+}
+
+.haircut-card {
+  background: linear-gradient(160deg, #111, #000);
+  border: 1.5px solid rgba(201,162,39,0.20);
+  border-radius: 18px;
+  overflow: hidden;
+  transition: all 0.7s cubic-bezier(0.16,1,0.3,1);
+  opacity: 0;
+  transform: translateY(30px);
+  animation: cardIn 1s ease forwards;
+}
+
+@keyframes cardIn { to { opacity: 1; transform: translateY(0); } }
+
+.haircut-card:hover {
+  border-color: rgba(201,162,39,0.65);
+  transform: translateY(-6px) scale(1.01);
+  box-shadow: 0 20px 40px rgba(0,0,0,0.6), 0 0 30px rgba(201,162,39,0.15);
+}
+
+.haircut-card .img-wrap {
+  width: 100%;
+  height: 240px;
+  overflow: hidden;
+  background: #0d0d0d;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+}
+
+.haircut-card .img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  transition: transform 1.2s ease, filter 0.8s ease;
+  filter: none;
+  border-radius: 10px;
+}
+
+.haircut-card:hover .img-wrap img {
+  transform: scale(1.05);
+  filter: brightness(1.08);
+}
+
+.haircut-card .info { padding: 18px 18px 20px; }
+.haircut-card .info h3 { font-size: 18px; font-weight: 900; margin-bottom: 6px; color: var(--white); }
+.haircut-card .info p { font-size: 12.5px; color: var(--mid-gray); font-weight: 700; line-height: 1.6; margin-bottom: 14px; }
+
+.card-actions { display: flex; gap: 10px; align-items: center; }
+
+.like-btn {
+  background: transparent; border: 1.5px solid #333; color: var(--mid-gray);
+  width: 42px; height: 42px; border-radius: 50%; font-size: 20px;
+  cursor: pointer; transition: all 0.5s ease; display: flex;
+  align-items: center; justify-content: center; flex-shrink: 0;
+  font-family: 'Cairo', sans-serif; font-weight: 900;
+}
+
+.like-btn:hover { border-color: var(--gold); color: var(--gold); }
+.like-btn.liked { background: var(--gold); border-color: var(--gold); color: var(--black); }
+
+.book-btn {
+  flex: 1; background: var(--white); color: var(--black); border: none;
+  padding: 12px; border-radius: 12px; font-weight: 900; font-size: 14px;
+  cursor: pointer; transition: all 0.5s ease; font-family: 'Cairo', sans-serif;
+}
+
+.book-btn:hover {
+  background: var(--gold);
+  color: var(--black);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(201,162,39,0.3);
+}
+
+/* ===== صفحة الحجز ===== */
+.booking-wrap { max-width: 480px; margin: 0 auto; }
+
+.booking-card {
+  background: linear-gradient(160deg, #111, #000);
+  border: 1.5px solid rgba(201,162,39,0.35);
+  border-radius: 22px;
+  padding: 35px 28px;
+  box-shadow: 0 0 40px rgba(201,162,39,0.08);
+  animation: fadeUp 0.8s ease both;
+}
+
+.booking-card h2 { text-align: center; font-size: 24px; font-weight: 900; margin-bottom: 6px; }
+.booking-card h2 span { color: var(--gold); }
+.booking-card .subtitle { text-align: center; color: var(--mid-gray); font-weight: 700; font-size: 13px; margin-bottom: 25px; }
+
+.field { margin-bottom: 18px; }
+
+label {
+  display: block; font-weight: 700; font-size: 14px;
+  margin-bottom: 7px; color: var(--light-gray);
+}
+
+label .req { color: var(--gold); }
+label .opt { color: #666; font-size: 11px; font-weight: 700; }
+
+input, select {
+  width: 100%; padding: 13px 15px; background: #0d0d0d;
+  border: 1.5px solid var(--border-gray); border-radius: 12px; color: var(--white);
+  font-size: 15px; font-weight: 700; outline: none; font-family: 'Cairo', sans-serif;
+  transition: border-color 0.6s ease, box-shadow 0.6s ease, background 0.6s ease, transform 0.4s ease;
+}
+
+input::placeholder { color: #555; font-weight: 700; }
+input:hover, select:hover { border-color: #555; background: #121212; }
+input:focus, select:focus {
+  border-color: var(--gold);
+  background: #141414;
+  box-shadow: 0 0 18px rgba(201,162,39,0.25);
+  transform: translateY(-2px);
+}
+
+.style-input-wrap {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.style-input-wrap input { flex: 1; }
+
+.style-input-wrap select {
+  width: 110px;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.submit-btn {
+  width: 100%; padding: 15px; margin-top: 10px; background: var(--white);
+  color: var(--black); border: none; border-radius: 12px; font-size: 17px;
+  font-weight: 900; cursor: pointer; letter-spacing: 0.3px; position: relative;
+  overflow: hidden; font-family: 'Cairo', sans-serif;
+  transition: background 0.6s ease, color 0.6s ease, transform 0.5s ease, box-shadow 0.6s ease;
+}
+
+.submit-btn:hover {
+  background: var(--gold);
+  color: var(--black);
+  transform: translateY(-3px) scale(1.015);
+  box-shadow: 0 12px 30px rgba(201,162,39,0.35);
+}
+.submit-btn:active { transform: translateY(-1px) scale(0.99); }
+
+.submit-btn::after {
+  content: ""; position: absolute; top: 0; right: -120%; width: 60%; height: 100%;
+  background: linear-gradient(120deg, transparent, rgba(255,255,255,0.45), transparent);
+  transform: skewX(-20deg); transition: right 0.9s ease;
+}
+.submit-btn:hover::after { right: 130%; }
+
+.note { text-align: center; font-size: 12px; font-weight: 700; color: #777; margin-top: 18px; }
+
+.success-msg {
+  display: none; text-align: center; padding: 20px;
+  background: rgba(201,162,39,0.1); border: 1.5px solid var(--gold);
+  border-radius: 12px; margin-top: 18px; font-weight: 900; color: var(--gold);
+  animation: fadeUp 0.6s ease;
+}
+.success-msg.show { display: block; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 600px) {
+  .haircut-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; }
+  .haircut-card .img-wrap { height: 180px; padding: 6px; }
+  .haircut-card .info { padding: 12px; }
+  .haircut-card .info h3 { font-size: 14px; }
+  .haircut-card .info p { font-size: 10.5px; margin-bottom: 10px; }
+  .book-btn { font-size: 11px; padding: 9px; }
+  .like-btn { width: 34px; height: 34px; font-size: 15px; }
+  #heroImage { width: 160px; }
+  header.compact #heroImage { width: 50px; }
+  .booking-card { padding: 28px 20px; }
+  .style-input-wrap { flex-direction: column; }
+  .style-input-wrap select { width: 100%; }
+}
+</style>
+</head>
+
+<body>
+
+<header id="mainHeader">
+  <img id="heroImage" src="images/medo-background.jpg" alt="Medo">
+  <p>اختر قصتك، احجز، وروح لواتساب</p>
+</header>
+
+<nav>
+  <button class="active" onclick="showPage('home', this)">الرئيسية</button>
+  <button onclick="showPage('booking', this)">الحجز</button>
+  <button onclick="showPage('myBookings', this)">حجوزاتي</button>
+</nav>
+
+<div class="container page active" id="page-home">
+  <div class="haircut-grid" id="haircutGrid"></div>
+</div>
+
+<div class="container page" id="page-booking">
+  <div class="booking-wrap">
+    <div class="booking-card">
+      <h2>احجز <span>موعدك</span></h2>
+      <p class="subtitle">الحقول المعلّمة بـ <span style="color:var(--gold)">*</span> إجبارية</p>
+
+      <form id="bookingForm">
+        <div class="field">
+          <label>الاسم <span class="req">*</span></label>
+          <input type="text" id="bName" placeholder="اكتب اسمك" required>
+        </div>
+
+        <div class="field">
+          <label>رقم الموبايل <span class="req">*</span></label>
+          <input type="tel" id="bPhone" placeholder="01xxxxxxxxx" required>
+        </div>
+
+        <div class="field">
+          <label>التاريخ <span class="req">*</span></label>
+          <input type="date" id="bDate" required>
+        </div>
+
+        <div class="field">
+          <label>الوقت <span class="req">*</span></label>
+          <input type="time" id="bTime" min="10:00" max="22:00" required>
+        </div>
+
+        <div class="field">
+          <label>اسم قصة الشعر / الدقن <span class="opt">(اختياري — اكتب أو اختار)</span></label>
+          <div class="style-input-wrap">
+            <input type="text" id="bStyleText" placeholder="اكتب اسم القصة...">
+            <select id="bStyleSelect">
+              <option value="">— اختار —</option>
+              <option value="Low Fade">Low Fade</option>
+              <option value="Mid Fade">Mid Fade</option>
+              <option value="High Fade">High Fade</option>
+              <option value="Skin Fade">Skin Fade</option>
+              <option value="Burst Fade">Burst Fade</option>
+              <option value="High Taper Fade">High Taper Fade</option>
+              <option value="Mullet">Mullet</option>
+              <option value="French Crop">French Crop</option>
+              <option value="Buzz Cut">Buzz Cut</option>
+              <option value="Old Money Cut">Old Money Cut</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="submit" class="submit-btn">تأكيد الحجز على واتساب</button>
+      </form>
+
+      <p class="note">سيتم تحويلك إلى واتساب لتأكيد الحجز</p>
+      <div class="success-msg" id="successMsg">تم فتح واتساب — أكمل الإرسال من هناك</div>
+    </div>
+  </div>
+</div>
+
+<div class="container page" id="page-myBookings">
+  <h2 style="text-align:center; margin-bottom:20px; font-weight:900;"><span style="color:var(--gold)">حجوزاتي</span></h2>
+  <p style="text-align:center; color:var(--mid-gray); font-weight:700; margin-bottom:20px;">آخر الحجوزات اللي عملتها من المتصفح ده</p>
+
+  <div style="max-width:600px; margin:0 auto 20px; text-align:center;">
+    <button id="deleteAllBtn" onclick="deleteAllBookings()"
+            style="padding:12px 28px; background:transparent; border:1.5px solid #a33;
+                   color:#e55; border-radius:12px; font-weight:900; font-size:14px;
+                   font-family:'Cairo',sans-serif; cursor:pointer; transition:all .5s ease;
+                   display:none;">
+      حذف الحجوزات
+    </button>
+  </div>
+
+  <div id="myBookingsList" style="max-width:600px; margin:0 auto;"></div>
+</div>
+
+<script>
+// ============================================
+// رقم الواتساب الخاص بك (بدون + وبدون 00)
+// ============================================
+const MY_WHATSAPP = "201100406983";
+
+const haircuts = [
+  { id: "low-fade",   name: "Low Fade",    desc: "التدرج يبدأ منخفضاً فوق الأذن، مظهر كلاسيكي هادئ.", image: "images/low-fade.jpg" },
+  { id: "mid-fade",   name: "Mid Fade",    desc: "تدرج عند الصدغ، الأكثر توازناً وشعبية.", image: "images/mid-fade.jpg" },
+  { id: "high-fade",  name: "High Fade",   desc: "تدرج عالي، تباين قوي وحاد.", image: "images/high-fade.jpg" },
+  { id: "skin-fade",  name: "Skin Fade",   desc: "تدرج يصل للجلد مباشرة (صفر).", image: "images/skin-fade.jpg" },
+  { id: "burst-fade", name: "Burst Fade",  desc: "خط التدرج ينحدر خلف الأذن.", image: "images/Burst-fade_1.jpg" },
+  { id: "high-taper-fade", name: "High Taper Fade", desc: "تدرج خفيف عند السوالف ومؤخرة الرأس.", image: "images/High-taper-fade_2.jpg" },
+  { id: "mullet",     name: "Mullet",      desc: "قصير من الأمام، طويل من الخلف.", image: "images/mullet.jpg" },
+  { id: "french-crop",name: "French Crop", desc: "شعر منسدل للأمام مع غرة قصيرة.", image: "images/french-crop.jpg" },
+  { id: "buzz-cut",   name: "Buzz Cut",    desc: "طول واحد في كل الرأس، الأسهل.", image: "images/buzz-cut.jpg" },
+  { id: "old-money-cut", name: "Old Money Cut", desc: "غرة أفقية قصيرة، شعر منسدل للأمام.", image: "images/old-many-cut.jpg" }
+];
+
+function showPage(pageId, btn) {
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  document.getElementById("page-" + pageId).classList.add("active");
+
+  document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+
+  if (pageId === "myBookings") renderMyBookings();
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+let likedStyles = JSON.parse(localStorage.getItem("likedStyles") || "[]");
+
+const grid = document.getElementById("haircutGrid");
+
+haircuts.forEach((h, index) => {
+  const isLiked = likedStyles.includes(h.id);
+
+  const card = document.createElement("div");
+  card.className = "haircut-card";
+  card.style.animationDelay = (0.08 + index * 0.07) + "s";
+
+  card.innerHTML = `
+    <div class="img-wrap">
+      <img src="${h.image}" alt="${h.name}" loading="lazy"
+           onerror="this.src='https://via.placeholder.com/400x300/111/333?text=${h.name}'">
+    </div>
+    <div class="info">
+      <h3>${h.name}</h3>
+      <p>${h.desc}</p>
+      <div class="card-actions">
+        <button class="like-btn ${isLiked ? 'liked' : ''}" data-id="${h.id}" onclick="toggleLike(this)">
+          ${isLiked ? '&#10084;' : '&#9825;'}
+        </button>
+        <button class="book-btn" onclick="goBookStyle('${h.name}')">احجز القصة دي</button>
+      </div>
+    </div>
+  `;
+
+  grid.appendChild(card);
+});
+
+function toggleLike(btn) {
+  const id = btn.dataset.id;
+  const idx = likedStyles.indexOf(id);
+
+  if (idx > -1) {
+    likedStyles.splice(idx, 1);
+    btn.classList.remove("liked");
+    btn.innerHTML = "&#9825;";
+  } else {
+    likedStyles.push(id);
+    btn.classList.add("liked");
+    btn.innerHTML = "&#10084;";
+  }
+
+  localStorage.setItem("likedStyles", JSON.stringify(likedStyles));
+}
+
+function goBookStyle(styleName) {
+  showPage("booking", document.querySelectorAll("nav button")[1]);
+  setTimeout(() => {
+    document.getElementById("bStyleText").value = styleName;
+    document.getElementById("bStyleSelect").value = styleName;
+  }, 100);
+}
+
+document.getElementById("bStyleSelect").addEventListener("change", function () {
+  document.getElementById("bStyleText").value = this.value;
+});
+
+document.getElementById("bDate").setAttribute("min", new Date().toISOString().split("T")[0]);
+
+document.getElementById("bookingForm").addEventListener("submit", function (e) {
+  e.preventDefault();
+
+  const name  = document.getElementById("bName").value.trim();
+  const phone = document.getElementById("bPhone").value.trim();
+  const date  = document.getElementById("bDate").value;
+  const time  = document.getElementById("bTime").value;
+
+  const styleText   = document.getElementById("bStyleText").value.trim();
+  const styleSelect = document.getElementById("bStyleSelect").value;
+  const style = styleText || styleSelect;
+
+  if (!name || !phone || !date || !time) {
+    alert("من فضلك املأ الحقول الإجبارية");
+    return;
+  }
+
+  const formattedDate = new Date(date).toLocaleDateString("ar-EG", {
+    weekday: "long", year: "numeric", month: "long", day: "numeric"
+  });
+
+  const styleLine = style ? `القصة: ${style}\n` : `القصة: (لم تُحدد)\n`;
+
+  const message =
+    `طلب حجز جديد\n\n` +
+    styleLine +
+    `الاسم: ${name}\n` +
+    `الموبايل: ${phone}\n` +
+    `التاريخ: ${formattedDate}\n` +
+    `الوقت: ${time}\n\n` +
+    `من فضلك أكد الحجز`;
+
+  const bookings = JSON.parse(localStorage.getItem("myBookings") || "[]");
+  bookings.unshift({
+    name, phone, date: formattedDate, time,
+    style: style || "—",
+    created: new Date().toISOString()
+  });
+  localStorage.setItem("myBookings", JSON.stringify(bookings));
+
+  const url = `https://wa.me/${MY_WHATSAPP}?text=${encodeURIComponent(message)}`;
+  window.open(url, "_blank");
+
+  const msg = document.getElementById("successMsg");
+  msg.classList.add("show");
+  setTimeout(() => msg.classList.remove("show"), 4000);
+
+  this.reset();
+});
+
+function renderMyBookings() {
+  const list = document.getElementById("myBookingsList");
+  const bookings = JSON.parse(localStorage.getItem("myBookings") || "[]");
+  const deleteBtn = document.getElementById("deleteAllBtn");
+
+  if (deleteBtn) deleteBtn.style.display = bookings.length > 0 ? "inline-block" : "none";
+
+  if (bookings.length === 0) {
+    list.innerHTML = `<p style="text-align:center; color:#666; font-weight:700; padding:40px 0;">مفيش حجوزات لسه — احجز من صفحة الحجز</p>`;
+    return;
+  }
+
+  list.innerHTML = bookings.map(b => `
+    <div style="background:linear-gradient(160deg,#111,#000); border:1.5px solid rgba(201,162,39,0.25);
+                border-radius:16px; padding:18px 20px; margin-bottom:14px;
+                transition:all .5s ease;">
+      <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+        <span style="font-weight:900; color:var(--gold);">${b.style}</span>
+        <span style="color:#888; font-size:12px; font-weight:700;">${b.time}</span>
+      </div>
+      <div style="color:#ccc; font-weight:700; font-size:13px; line-height:1.8;">
+        الاسم: ${b.name} &nbsp;|&nbsp; الموبايل: ${b.phone}<br>
+        التاريخ: ${b.date}
+      </div>
+    </div>
+  `).join("");
+}
+
+function deleteAllBookings() {
+  const bookings = JSON.parse(localStorage.getItem("myBookings") || "[]");
+
+  if (bookings.length === 0) {
+    alert("مفيش حجوزات عشان تتحذف");
+    return;
+  }
+
+  if (!confirm("متأكد إنك عايز تحذف كل الحجوزات؟ الخطوة دي مفيش رجوع فيها.")) return;
+
+  localStorage.removeItem("myBookings");
+  renderMyBookings();
+}
+
+// ============================================
+// تكبير/تصغير الصورة مع الـ scroll (slow-motion)
+// ============================================
+const mainHeader = document.getElementById("mainHeader");
+
+window.addEventListener("scroll", function () {
+  if (window.scrollY > 80) {
+    mainHeader.classList.add("compact");
+  } else {
+    mainHeader.classList.remove("compact");
+  }
+});
+</script>
+
+</body>
+</html>
